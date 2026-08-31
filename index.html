@@ -735,7 +735,7 @@
         </div>
         <div class="fsubmit">
           <button class="btn btn-primary" type="submit" data-i18n="oppSubmit">أرسل الفرصة للدراسة</button>
-          <span class="fnote" data-i18n="demoNote">نموذج تجريبي للعرض — البيانات لا تُرسل إلى أي خادم.</span>
+          <span class="fnote" data-i18n="demoNote">يصل طلبك مباشرةً إلى فريق البركة العقارية، ويُعامَل بسرّيةٍ تامة.</span>
         </div>
       </form>
 
@@ -795,7 +795,7 @@
         </div>
         <div class="fsubmit">
           <button class="btn btn-primary" type="submit" data-i18n="partSubmit">أرسل طلب الشراكة</button>
-          <span class="fnote" data-i18n="demoNote2">نموذج تجريبي للعرض — البيانات لا تُرسل إلى أي خادم.</span>
+          <span class="fnote" data-i18n="demoNote2">يصل طلبك مباشرةً إلى فريق البركة العقارية، ويُعامَل بسرّيةٍ تامة.</span>
         </div>
       </form>
 
@@ -959,14 +959,14 @@ const AR={},EN={
   fLoc:"Property location *",phLoc:"District / street, or a map link",
   fDesc:"Opportunity description *",phDesc:"Describe the opportunity: current status, title deed, proposed concept…",
   fPref:"Preferred contact method *",optSelect3:"— Select —",optCall:"Phone call",optWa:"WhatsApp",optEmail:"Email",
-  oppSubmit:"Send for study",demoNote:"Demo form — no data is sent to any server.",
+  oppSubmit:"Send for study",demoNote:"Your request goes straight to the Al Baraka team and is handled in full confidence.",
   fName2:"Full name *",phName2:"Full name",fRole2:"Capacity / entity *",
   optSelect4:"— Select —",optInvInd:"Individual investor",optInvCo:"Investment company",optDevCo:"Real-estate developer",optContr:"Contracting company",optEng:"Engineering office",optFin:"Financing entity",
   fPhone2:"Contact number *",phPhone2:"05xxxxxxxx",fEmail:"Email",phEmail:"name@example.com",fCity2:"City *",phCity2:"Jeddah",
   fKind:"Partnership type *",optSelect5:"— Select —",optLandDev:"Land development partnership",optInvProj:"Invest in a project",optAlliance:"Execution alliance",optFunding:"Project financing",optOther2:"Other",
   fAbout:"About your interest *",phAbout:"Briefly tell us about your investment or development interest…",
   fPref2:"Preferred contact method *",optSelect6:"— Select —",optCall2:"Phone call",optWa2:"WhatsApp",optEmail2:"Email",
-  partSubmit:"Send partnership request",demoNote2:"Demo form — no data is sent to any server.",
+  partSubmit:"Send partnership request",demoNote2:"Your request goes straight to the Al Baraka team and is handled in full confidence.",
   feReq:"This field is required.",feReq2:"This field is required.",feReq3:"This field is required.",feReq4:"This field is required.",
   feReq5:"This field is required.",feReq6:"This field is required.",feReq7:"This field is required.",feReq8:"This field is required.",
   feReq9:"This field is required.",feReq10:"This field is required.",feReq11:"This field is required.",feReq12:"This field is required.",
@@ -1451,10 +1451,20 @@ document.querySelectorAll("[data-form]").forEach(el=>{
   });
 });
 
-/* ── mock submit: clear success / failure states ──────────────────────── */
-function wireForm(form,failNote){
+/* ── form submit → Web3Forms (no backend) ─────────────────────────────── */
+/* إرسال النماذج عبر Web3Forms — بدون خادم. ضع مفتاحك المجاني (Access Key) أدناه:
+   1) ادخل https://web3forms.com وأدخل بريدك → ستحصل على Access Key فوراً.
+   2) ضع المفتاح مكان القيمة أدناه فقط. عندها تصل الطلبات إلى بريدك تلقائياً.
+   (لاستخدام Formspree/Getform بدلاً منها: غيّر FORMS_ENDPOINT إلى رابط action الخاص بك.) */
+const WEB3FORMS_ACCESS_KEY = "8110679c-7cf4-4a92-916d-2a08fe0faa64";
+const FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+function wireForm(form,failNote,meta){
   const btn=form.querySelector('button[type="submit"]');
-  const btnLabel=()=>btn.textContent;
+  /* honeypot خفي لمكافحة السبام — يبقى فارغاً للبشر */
+  const hp=document.createElement("input");
+  hp.type="checkbox";hp.name="botcheck";hp.tabIndex=-1;hp.setAttribute("autocomplete","off");hp.setAttribute("aria-hidden","true");
+  hp.style.cssText="position:absolute!important;left:-9999px!important;width:0;height:0;opacity:0";
+  form.appendChild(hp);
   form.addEventListener("submit",async e=>{
     e.preventDefault();
     failNote.classList.remove("show");
@@ -1468,14 +1478,26 @@ function wireForm(form,failNote){
       if(bad&&!firstBad)firstBad=inp;
     });
     if(firstBad){firstBad.focus({preventScroll:false});return;}
-    const orig=btnLabel();
+    const orig=btn.textContent;
     btn.disabled=true;btn.textContent=lang==="ar"?"جارٍ الإرسال…":"Sending…";
-    await new Promise(r=>setTimeout(r,1400));
+    const ref="BRK-2026-"+String(Math.floor(1000+Math.random()*9000));
+    let ok=false;
+    try{
+      const fd=new FormData(form);
+      const nameVal=(form.querySelector('[name="name"]')||{}).value||"موقع البركة العقارية";
+      fd.append("access_key",WEB3FORMS_ACCESS_KEY);
+      fd.append("subject",meta.subject);
+      fd.append("from_name",nameVal);
+      fd.append("form_type",meta.label);
+      fd.append("reference",ref);
+      const res=await fetch(FORMS_ENDPOINT,{method:"POST",body:fd,headers:{Accept:"application/json"}});
+      const data=await res.json().catch(()=>({}));
+      ok=res.ok&&data.success===true;
+    }catch(err){ok=false;}
     btn.disabled=false;btn.textContent=orig;
-    const okOutcome=Math.random()<0.85;      /* demo: 85% success, 15% failure */
-    if(okOutcome){
+    if(ok){
       form.hidden=true;
-      document.getElementById("okRef").textContent="BRK-2026-"+String(Math.floor(1000+Math.random()*9000));
+      document.getElementById("okRef").textContent=ref;
       successPanel.classList.add("show");
       scrollToEl(successPanel);
       if(hasGSAP)requestAnimationFrame(()=>ScrollTrigger.refresh());
@@ -1488,8 +1510,8 @@ function wireForm(form,failNote){
     inp.addEventListener("input",()=>inp.closest(".field").classList.remove("err"));
   });
 }
-wireForm(formOpp,document.getElementById("oppFail"));
-wireForm(formPart,document.getElementById("partFail"));
+wireForm(formOpp,document.getElementById("oppFail"),{label:"فرصة عقارية",subject:"طلب دراسة فرصة عقارية — موقع البركة العقارية"});
+wireForm(formPart,document.getElementById("partFail"),{label:"شراكة استثمارية",subject:"طلب شراكة استثمارية — موقع البركة العقارية"});
 document.getElementById("okAgain").addEventListener("click",()=>{
   successPanel.classList.remove("show");
   const which=tabOpp.getAttribute("aria-selected")==="true"?formOpp:formPart;
