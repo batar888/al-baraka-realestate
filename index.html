@@ -360,6 +360,7 @@
     <a href="#model" data-i18n="nav3">الشراكة</a>
     <a href="#governance" data-i18n="nav4">الحوكمة</a>
     <a href="#stats" data-i18n="nav5">الأرقام</a>
+    <a href="#news" data-i18n="navNews">المركز الإعلامي</a>
     <a class="nav-cta" href="#contact" data-i18n="navCta">تواصل معنا</a>
     <button id="langBtn" type="button" aria-label="Switch language">EN</button>
   </nav>
@@ -618,6 +619,49 @@
     </div>
   </section>
 
+  <!-- ═ Newsroom ═ -->
+  <style>
+    #news .head{text-align:center;margin-bottom:clamp(28px,4vw,48px)}
+    #news .head p{margin-top:12px;color:var(--cream-faint);font-size:15px}
+    .news-feat{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(0px,2vw,10px);align-items:stretch;
+      max-width:1060px;margin:0 auto;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+      background:linear-gradient(180deg,rgba(201,151,76,.05),rgba(201,151,76,.012))}
+    .nf-media{display:block;overflow:hidden;position:relative;min-height:300px}
+    .nf-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease)}
+    .news-feat:hover .nf-media img{transform:scale(1.06)}
+    .nf-body{padding:clamp(24px,3.2vw,44px);display:flex;flex-direction:column;justify-content:center}
+    .nf-meta{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:13px;color:var(--cream-faint)}
+    .nf-tag{border:1px solid var(--line);border-radius:999px;padding:5px 15px;color:var(--gold-bright);letter-spacing:.02em}
+    .nf-body h3{font-family:"El Messiri",serif;font-weight:600;font-size:clamp(21px,2.6vw,31px);color:var(--cream);line-height:1.42;margin-bottom:16px}
+    .nf-body p{font-size:15px;line-height:2;color:var(--cream-soft);margin-bottom:26px}
+    .nf-cta{align-self:flex-start;color:var(--gold-bright);text-decoration:none;font-family:"El Messiri",serif;font-size:15px;
+      border-bottom:1px solid transparent;transition:border-color .3s,gap .3s}
+    .nf-cta:hover{border-color:var(--gold-bright)}
+    @media(max-width:760px){.news-feat{grid-template-columns:1fr}.nf-media{min-height:230px;aspect-ratio:16/10}}
+  </style>
+  <section id="news" data-ambient="#0C0906" data-glow=".5">
+    <div class="wrap">
+      <div class="head">
+        <h2 class="gold-text reveal" data-i18n="newsH2">المركز الإعلامي</h2>
+        <p class="reveal" data-i18n="newsP">أخبار البركة العقارية وشراكاتها الاستثمارية.</p>
+      </div>
+      <article class="news-feat reveal">
+        <a class="nf-media" href="news-burj-almasah.html" aria-label="برج الماسة بجدة">
+          <img src="assets/news/burj-almasah-sunset.webp" alt="برج الماسة اللولبي على واجهة جدة البحرية" loading="lazy" />
+        </a>
+        <div class="nf-body">
+          <div class="nf-meta">
+            <span class="nf-tag" data-i18n="newsTag">شراكة استثمارية</span>
+            <time data-i18n="newsDate">سبتمبر 2026</time>
+          </div>
+          <h3 data-i18n="newsCardT">شراكة استثمارية وتسويقية مع مُلّاك برج الماسة بجدة</h3>
+          <p data-i18n="newsCardEx">لقاء يجمع البركة العقارية بمُلّاك برج الماسة — التحفة اللولبية على واجهة جدة البحرية بارتفاع ٤٣٢م و٩٣ طابقاً — لبحث الشراكة في التسويق واستقطاب المستثمرين وتطوير الفرص الاستثمارية.</p>
+          <a class="nf-cta" href="news-burj-almasah.html" data-i18n="newsRead">اقرأ الخبر كاملاً ←</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <!-- ═ 9 · CTA ═ -->
   <section id="cta" data-ambient="#080604" data-glow=".35">
     <div class="stage">
@@ -838,6 +882,7 @@
     <nav class="links">
       <a href="#story" data-i18n="nav1f">من نحن</a><a href="#domains" data-i18n="nav2f">مجالات العمل</a>
       <a href="#model" data-i18n="nav3f">الشراكة التطويرية</a><a href="#governance" data-i18n="nav4f">الحوكمة</a>
+      <a href="#news" data-i18n="navNewsf">المركز الإعلامي</a>
       <a href="#contact" data-i18n="nav6f">تواصل معنا</a>
     </nav>
     <div class="cr">
@@ -873,7 +918,7 @@ spec.style.webkitMaskSize="contain"; spec.style.maskSize="contain";
 /* ── i18n ─────────────────────────────────────────────────────────────── */
 const AR={},EN={
   brand:'AL BARAKA<small class="latin" style="letter-spacing:.14em">Real Estate Investment</small>',
-  nav1:"About",nav2:"What We Do",nav3:"Partnership",nav4:"Governance",nav5:"Track Record",navCta:"Contact Us",
+  nav1:"About",nav2:"What We Do",nav3:"Partnership",nav4:"Governance",nav5:"Track Record",navNews:"Newsroom",navCta:"Contact Us",
   heroH1:"AL BARAKA",
   heroSub:"We turn land and real-estate opportunity into a rigorously studied investment project — through partnership, governance and professional management.",
   heroSub2:"A Holding Company — Jeddah, Saudi Arabia",
@@ -973,7 +1018,12 @@ const AR={},EN={
   fAddr:"Jeddah — King Abdulaziz Rd, Al Andalus, Red Sea Plaza Tower, Bldg 5676, Office 302",
   footC2:"Licensing & Governance",fk5:"Unified No.:",fk6:"FAL License:",fk7:"Chairman:",
   fChair:"Bandar bin Saad Al Hamdan Al-Ghamdi",fChairT:"International Advisor to the World Union of Arab Investors Abroad",
-  nav1f:"About",nav2f:"What We Do",nav3f:"Development Partnership",nav4f:"Governance",nav6f:"Contact",
+  nav1f:"About",nav2f:"What We Do",nav3f:"Development Partnership",nav4f:"Governance",navNewsf:"Newsroom",nav6f:"Contact",
+  newsH2:"Newsroom",newsP:"Al Baraka's news and investment partnerships.",
+  newsTag:"Investment partnership",newsDate:"September 2026",
+  newsCardT:"Investment & marketing partnership with the owners of Burj Al Masah, Jeddah",
+  newsCardEx:"A meeting bringing Al Baraka together with the owners of Burj Al Masah — the spiral landmark on Jeddah's waterfront, 432m and 93 floors — to explore partnership in marketing and attracting investors.",
+  newsRead:"Read the full story →",
   cr:"© 2026 Al Baraka Real Estate Investment — Holding Company. All rights reserved.",
   crDemo:"Demo showcase page — contact forms do not send data to any server.",
   metaTitle:"Al Baraka Real Estate Investment — From Opportunity to Value"
